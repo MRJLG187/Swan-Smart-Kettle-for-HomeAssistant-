@@ -49,15 +49,17 @@ class SwanKettleOnlineBinarySensor(SwanKettleEntity, BinarySensorEntity):
     def is_on(self) -> bool | None:
         """Return True if the kettle is online."""
         connectivity = self.coordinator.data.get("connectivity")
-        if connectivity is None:
-            return None
-        return connectivity == "OK"
+        # Only treat explicit "OK" as online. Any other value (UNREACHABLE, None, etc.)
+        # is treated as unknown because the Alexa EndpointHealth connectivity
+        # is unreliable for this device (reports UNREACHABLE while device is reachable).
+        if connectivity == "OK":
+            return True
+        return None
 
     @property
     def available(self) -> bool:
-        """Return True if connectivity data is available."""
-        return (
-            super().available
-            and "connectivity" in self.coordinator.data
-            and self.coordinator.data["connectivity"] is not None
-        )
+        """Return True if we have a definitive connectivity reading."""
+        # Only available when we have a definitive "OK" reading.
+        # Unknown/unreliable connectivity (UNREACHABLE, None) makes the entity unavailable.
+        connectivity = self.coordinator.data.get("connectivity")
+        return super().available and connectivity == "OK"
