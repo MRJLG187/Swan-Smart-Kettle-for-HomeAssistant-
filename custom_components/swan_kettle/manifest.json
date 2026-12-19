@@ -10,5 +10,5 @@
   "loggers": ["alexapy"],
   "quality_scale": "bronze",
   "requirements": ["alexapy==1.40.2"],
-  "version": "1.0.0-dev.3"
+  "version": "1.0.0-dev.4"
 }

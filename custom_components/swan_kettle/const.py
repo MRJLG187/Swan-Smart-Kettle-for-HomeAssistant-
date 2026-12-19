@@ -67,7 +67,6 @@ UNIT_NONE: Final = ""
 
 # Entity platform keys
 PLATFORM_SENSOR: Final = "sensor"
-PLATFORM_BINARY_SENSOR: Final = "binary_sensor"
 PLATFORM_SWITCH: Final = "switch"
 
 # Logging
