@@ -88,7 +88,6 @@ The integration **automatically discovers** your kettle through the existing Ale
 - **Power control operates the physical kettle.** The power switch directly controls the kettle's heating element.
 - **Keep Warm can be controlled independently.** The Keep Warm function operates independently of the power switch and temperature preset.
 - **Descale Reset is NOT implemented.** ToggleController instance 16 may be associated with a descale reset, but its purpose and physical behaviour are unverified. Do not implement or activate it.
-- **Descaler Level is not currently exposed.** The sensor exists but may not provide meaningful data.
 - **No local control.** The integration requires internet connectivity for Alexa cloud API access.
 - **Requires Alexa Media Player.** Cannot operate standalone without the AMP integration.
 
@@ -117,7 +116,6 @@ The integration **automatically discovers** your kettle through the existing Ale
 ## Known Limitations
 
 - **Descale countdown unit unknown** - device reports unitless value 0-500
-- **Descaler level & operating status** - may only be available via legacy Phoenix API fallback
 - **Temperature preset** - selecting a preset may activate heating (documented behavior)
 - **No local control** - requires internet for Alexa cloud API
 - **Requires Alexa Media Player** - cannot operate standalone

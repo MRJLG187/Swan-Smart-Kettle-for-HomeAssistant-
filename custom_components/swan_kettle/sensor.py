@@ -15,11 +15,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import (
-    CONNECTIVITY_MAP,
     DOMAIN,
     INSTANCE_DESCALE_COUNTDOWN,
-    INSTANCE_DESCALE_RESET,
-    INSTANCE_DESCALER_LEVEL,
     INSTANCE_KEEP_WARM,
     INSTANCE_OPERATING_STATUS,
     INSTANCE_SWAN_TOGGLE,
@@ -51,7 +48,6 @@ async def async_setup_entry(
             SwanKettleDescaleCountdownSensor(coordinator),
             SwanKettleOperatingStatusSensor(coordinator),
             SwanKettleTemperaturePresetSensor(coordinator),
-            SwanKettleDescalerLevelSensor(coordinator),
         ]
     )
 
@@ -185,31 +181,3 @@ class SwanKettleTemperaturePresetSensor(SwanKettleEntity, SensorEntity):
             and self.coordinator.data["temperature_preset"] is not None
         )
 
-
-class SwanKettleDescalerLevelSensor(SwanKettleEntity, SensorEntity):
-    """Descaler level sensor."""
-
-    _attr_device_class = None
-    _attr_native_unit_of_measurement = None
-    _attr_state_class = SensorStateClass.MEASUREMENT
-    _attr_icon = "mdi:flask-outline"
-
-    def __init__(self, coordinator: SwanKettleCoordinator) -> None:
-        """Initialize the descaler level sensor."""
-        super().__init__(coordinator, "descaler_level")
-        self._attr_name = "Descaler Level"
-        self._attr_unique_id = f"{coordinator.kettle_endpoint_id}_descaler_level"
-
-    @property
-    def native_value(self) -> float | None:
-        """Return the current descaler level."""
-        return self.coordinator.data.get("descaler_level")
-
-    @property
-    def available(self) -> bool:
-        """Return True if descaler level data is available."""
-        return (
-            super().available
-            and "descaler_level" in self.coordinator.data
-            and self.coordinator.data["descaler_level"] is not None
-        )

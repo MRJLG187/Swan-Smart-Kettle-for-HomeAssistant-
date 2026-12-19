@@ -80,12 +80,6 @@
             "6": "100°C / Boil"
           }
         }
-      },
-      "descaler_level": {
-        "name": "Descaler Level",
-        "state_attributes": {
-          "unit_of_measurement": "level"
-        }
       }
     }
   }

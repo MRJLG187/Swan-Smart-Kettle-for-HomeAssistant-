@@ -19,7 +19,6 @@ CAPABILITY_POWER_CONTROLLER: Final = "Alexa.PowerController"
 CAPABILITY_RANGE_CONTROLLER: Final = "Alexa.RangeController"
 CAPABILITY_TOGGLE_CONTROLLER: Final = "Alexa.ToggleController"
 CAPABILITY_MODE_CONTROLLER: Final = "Alexa.ModeController"
-CAPABILITY_INVENTORY_LEVEL_SENSOR: Final = "Alexa.InventoryLevelSensor"
 
 # Kettle-specific instance IDs (from device discovery)
 INSTANCE_WATER_TEMPERATURE: Final = "11"
@@ -29,14 +28,12 @@ INSTANCE_SWAN_TOGGLE: Final = "15"
 INSTANCE_DESCALE_RESET: Final = "16"
 INSTANCE_OPERATING_STATUS: Final = "12"
 INSTANCE_TEMPERATURE_PRESET: Final = "13"
-INSTANCE_DESCALER_LEVEL: Final = "18"
 
 # Property names
 PROP_POWER_STATE: Final = "powerState"
 PROP_RANGE_VALUE: Final = "rangeValue"
 PROP_TOGGLE_STATE: Final = "toggleState"
 PROP_MODE: Final = "mode"
-PROP_LEVEL: Final = "level"
 
 # Operating status modes
 OPERATING_STATUS_MAP: Final = {

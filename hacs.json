@@ -1,7 +1,7 @@
 {
   "name": "Swan Smart Kettle",
   "description": "Home Assistant integration for Swan SK14650BLKN Alexa Smart Kettle - monitoring and control via Alexa Media Player",
-  "version": "1.0.0-dev.2",
+  "version": "1.0.0-dev.3",
   "author": "MRJLG187",
   "homepage": "https://github.com/MRJLG187/Swan-Smart-Kettle-for-HomeAssistant-",
   "repository": "https://github.com/MRJLG187/Swan-Smart-Kettle-for-HomeAssistant-",
