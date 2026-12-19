@@ -5,7 +5,21 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from homeassistant.config_entries import ConfigEntry, ConfigEntryState, ConfigFlow, OptionsFlow
+try:
+    from homeassistant.config_entries import ConfigEntryState
+except ImportError:
+    # Fallback for older HA versions where ConfigEntryState might not be available
+    from enum import Enum
+
+    class ConfigEntryState(Enum):
+        LOADED = "loaded"
+        NOT_LOADED = "not_loaded"
+        SETUP_ERROR = "setup_error"
+        SETUP_IN_PROGRESS = "setup_in_progress"
+        SETUP_RETRY = "setup_retry"
+        FAILED = "failed"
+
+from homeassistant.config_entries import ConfigEntry, ConfigFlow, OptionsFlow
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers.selector import (
@@ -30,6 +44,7 @@ class SwanKettleConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle a config flow for Swan Smart Kettle."""
 
     VERSION = 1
+    MINOR_VERSION = 1
 
     def __init__(self) -> None:
         """Initialize the config flow."""
