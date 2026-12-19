@@ -60,13 +60,25 @@
       "operating_status": {
         "name": "Operating Status",
         "state_attributes": {
-          "states": ["Off", "Heating", "Keeping Warm", "Low on Water"]
+          "states": {
+            "1": "Off",
+            "2": "Heating",
+            "3": "Keeping Warm",
+            "4": "Low on Water"
+          }
         }
       },
       "temperature_preset": {
         "name": "Temperature Preset",
         "state_attributes": {
-          "states": ["40°C", "60°C", "80°C", "85°C", "90°C", "100°C / Boil"]
+          "states": {
+            "1": "40°C",
+            "2": "60°C",
+            "3": "80°C",
+            "4": "85°C",
+            "5": "90°C",
+            "6": "100°C / Boil"
+          }
         }
       },
       "descaler_level": {
@@ -80,7 +92,10 @@
       "online": {
         "name": "Online",
         "state_attributes": {
-          "states": ["Online", "Offline"]
+          "states": {
+            "on": "Online",
+            "off": "Offline"
+          }
         }
       }
     }
