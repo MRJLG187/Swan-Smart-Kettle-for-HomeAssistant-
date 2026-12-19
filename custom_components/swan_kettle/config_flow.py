@@ -1,0 +1,248 @@
+"""Config flow for Swan Smart Kettle."""
+
+from __future__ import annotations
+
+import logging
+from typing import Any
+
+from homeassistant.config_entries import ConfigEntry, ConfigFlow, OptionsFlow
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.data_entry_flow import FlowResult
+from homeassistant.helpers.selector import (
+    EntitySelector,
+    EntitySelectorConfig,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
+)
+
+from .const import (
+    CONF_AMP_ENTRY_ID,
+    CONF_KETTLE_ENDPOINT_ID,
+    DOMAIN,
+    LOGGER_NAME,
+)
+
+_LOGGER = logging.getLogger(LOGGER_NAME)
+
+
+class SwanKettleConfigFlow(ConfigFlow, domain=DOMAIN):
+    """Handle a config flow for Swan Smart Kettle."""
+
+    VERSION = 1
+
+    def __init__(self) -> None:
+        """Initialize the config flow."""
+        self._amp_entries: list[dict[str, Any]] = []
+        self._kettle_options: list[dict[str, Any]] = []
+
+    async def async_step_user(
+        self, user_input: dict[str, Any] | None = None
+    ) -> FlowResult:
+        """Handle the initial step."""
+        # Find all Alexa Media Player config entries
+        amp_entries = [
+            entry
+            for entry in self.hass.config_entries.async_entries("alexa_media")
+            if entry.state.value == "loaded"
+            and getattr(entry, "runtime_data", None)
+            and getattr(entry.runtime_data, "login_obj", None)
+        ]
+
+        if not amp_entries:
+            return self.async_abort(
+                reason="no_amp",
+                description_placeholders={
+                    "message": "No authenticated Alexa Media Player integration found. "
+                    "Please set up and authenticate Alexa Media Player first."
+                },
+            )
+
+        self._amp_entries = [
+            {"entry_id": entry.entry_id, "title": entry.title}
+            for entry in amp_entries
+        ]
+
+        # If only one AMP entry, skip to kettle selection
+        if len(self._amp_entries) == 1:
+            return await self.async_step_select_kettle()
+
+        return self.async_show_form(
+            step_id="select_amp",
+            data_schema=self._get_amp_schema(),
+        )
+
+    def _get_amp_schema(self):
+        """Get the schema for AMP selection."""
+        options = [
+            {"value": entry["entry_id"], "label": entry["title"]}
+            for entry in self._amp_entries
+        ]
+        return self.add_suggested_values_to_schema(
+            SelectSelector(
+                SelectSelectorConfig(
+                    options=options,
+                    mode=SelectSelectorMode.DROPDOWN,
+                    translation_key="amp_entry",
+                )
+            ),
+            {CONF_AMP_ENTRY_ID: ""},
+        )
+
+    async def async_step_select_amp(
+        self, user_input: dict[str, Any] | None = None
+    ) -> FlowResult:
+        """Handle AMP selection."""
+        if user_input is None:
+            return self.async_show_form(
+                step_id="select_amp",
+                data_schema=self._get_amp_schema(),
+            )
+
+        return await self.async_step_select_kettle(user_input)
+
+    async def async_step_select_kettle(
+        self, user_input: dict[str, Any] | None = None
+    ) -> FlowResult:
+        """Handle kettle selection."""
+        amp_entry_id = user_input.get(CONF_AMP_ENTRY_ID) if user_input else None
+
+        # If we came from select_amp, store the AMP entry ID
+        if amp_entry_id:
+            self._amp_entry_id = amp_entry_id
+        elif not hasattr(self, "_amp_entry_id"):
+            return self.async_abort(reason="missing_amp")
+
+        # Discover kettles from the selected AMP entry
+        await self._discover_kettles()
+
+        if not self._kettle_options:
+            return self.async_abort(
+                reason="no_kettles",
+                description_placeholders={
+                    "message": "No Swan kettles found in the selected Alexa account. "
+                    "Please ensure the kettle is set up in the Alexa app."
+                },
+            )
+
+        if user_input is not None:
+            return self.async_create_entry(
+                title=f"Swan Kettle ({user_input[CONF_KETTLE_ENDPOINT_ID]})",
+                data={
+                    CONF_AMP_ENTRY_ID: self._amp_entry_id,
+                    CONF_KETTLE_ENDPOINT_ID: user_input[CONF_KETTLE_ENDPOINT_ID],
+                },
+            )
+
+        schema = SelectSelector(
+            SelectSelectorConfig(
+                options=self._kettle_options,
+                mode=SelectSelectorMode.DROPDOWN,
+                translation_key="kettle",
+            )
+        )
+
+        return self.async_show_form(
+            step_id="select_kettle",
+            data_schema=self.add_suggested_values_to_schema(
+                schema, {CONF_KETTLE_ENDPOINT_ID: ""}
+            ),
+        )
+
+    async def _discover_kettles(self) -> None:
+        """Discover kettles from the Alexa Media Player entry."""
+        amp_entry = self.hass.config_entries.async_get_entry(self._amp_entry_id)
+        if not amp_entry:
+            return
+
+        runtime_data = getattr(amp_entry, "runtime_data", None)
+        if not runtime_data:
+            return
+
+        login_obj = getattr(runtime_data, "login_obj", None)
+        if not login_obj:
+            return
+
+        try:
+            from alexapy import AlexaAPI
+            endpoints = await AlexaAPI.get_devices_gql(login_obj)
+            if not endpoints:
+                return
+
+            for ep in endpoints:
+                appliance_id = ep.get("legacyAppliance", {}).get("applianceId", "")
+                if "AAA_SonarCloudService_" in appliance_id:
+                    friendly_name = ep.get("friendlyName", "Unknown Kettle")
+                    endpoint_id = ep.get("id", "")
+                    self._kettle_options.append({
+                        "value": endpoint_id,
+                        "label": f"{friendly_name} ({endpoint_id})",
+                    })
+
+            if not self._kettle_options:
+                _LOGGER.warning("No kettles found with AAA_SonarCloudService_ prefix")
+        except Exception as err:
+            _LOGGER.warning("Failed to discover kettles: %s", err)
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
+        """Create the options flow."""
+        return SwanKettleOptionsFlow(config_entry)
+
+
+class SwanKettleOptionsFlow(OptionsFlow):
+    """Handle options flow for Swan Kettle."""
+
+    def __init__(self, config_entry: ConfigEntry) -> None:
+        """Initialize options flow."""
+        self.config_entry = config_entry
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> FlowResult:
+        """Manage the options."""
+        if user_input is not None:
+            return self.async_create_entry(title="", data=user_input)
+
+        return self.async_show_form(
+            step_id="init",
+            data_schema=self.add_suggested_values_to_schema(
+                self._get_options_schema(),
+                self.config_entry.options,
+            ),
+        )
+
+    def _get_options_schema(self):
+        """Get the options schema."""
+        from homeassistant.helpers.selector import (
+            NumberSelector,
+            NumberSelectorConfig,
+            NumberSelectorMode,
+        )
+
+        return self.hass.data.get("swan_kettle_options_schema") or self._create_schema()
+
+    def _create_schema(self):
+        """Create the options schema."""
+        from homeassistant.helpers.selector import (
+            NumberSelector,
+            NumberSelectorConfig,
+            NumberSelectorMode,
+        )
+        import voluptuous as vol
+
+        return vol.Schema({
+            vol.Optional(
+                "scan_interval",
+                default=60,
+            ): NumberSelector(
+                NumberSelectorConfig(
+                    min=10,
+                    max=300,
+                    step=10,
+                    mode=NumberSelectorMode.SLIDER,
+                    unit_of_measurement="seconds",
+                )
+            ),
+        })

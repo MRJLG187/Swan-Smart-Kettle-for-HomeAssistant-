@@ -1,0 +1,67 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Select the Alexa Media Player integration to use for authentication."
+      },
+      "select_amp": {
+        "title": "Select Alexa Media Player",
+        "description": "Choose the Alexa Media Player integration that has an active authenticated session.",
+        "data": {
+          "amp_entry": "Alexa Media Player Instance"
+        }
+      },
+      "select_kettle": {
+        "title": "Select Swan Kettle",
+        "description": "Select the Swan Smart Kettle device from your Alexa account.",
+        "data": {
+          "kettle": "Swan Kettle Device"
+        }
+      }
+    },
+    "error": {
+      "no_amp": "No authenticated Alexa Media Player integration found. Please set up and authenticate Alexa Media Player first.",
+      "no_kettles": "No Swan kettles found in the selected Alexa account. Please ensure the kettle is set up in the Alexa app.",
+      "missing_amp": "Missing Alexa Media Player selection. Please restart the configuration."
+    },
+    "abort": {
+      "no_amp": "No Alexa Media Player integration found",
+      "no_kettles": "No Swan kettles discovered"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Swan Kettle Options",
+        "description": "Configure the Swan Kettle integration options.",
+        "data": {
+          "scan_interval": "Polling Interval (seconds)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "water_temperature": {
+        "name": "Water Temperature"
+      },
+      "descale_countdown": {
+        "name": "Descale Countdown"
+      },
+      "operating_status": {
+        "name": "Operating Status"
+      },
+      "temperature_preset": {
+        "name": "Temperature Preset"
+      },
+      "descaler_level": {
+        "name": "Descaler Level"
+      }
+    },
+    "binary_sensor": {
+      "online": {
+        "name": "Online"
+      }
+    }
+  }
+}
