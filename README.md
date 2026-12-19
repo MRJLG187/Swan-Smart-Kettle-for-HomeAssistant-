@@ -30,7 +30,6 @@ The integration provides monitoring and control of the Swan Smart Kettle through
 | `sensor.swan_kettle_status` | Sensor | Operating status: Off / Heating / Keeping Warm / Low on Water |
 | `sensor.swan_kettle_temperature_preset` | Sensor | Currently selected temperature preset |
 | `sensor.swan_kettle_descale_countdown` | Sensor | Descale countdown (unitless 0-500, unit unknown) |
-| `binary_sensor.swan_kettle_online` | Binary Sensor | Kettle connectivity status |
 
 ---
 
@@ -89,7 +88,6 @@ The integration **automatically discovers** your kettle through the existing Ale
 - **Power control operates the physical kettle.** The power switch directly controls the kettle's heating element.
 - **Keep Warm can be controlled independently.** The Keep Warm function operates independently of the power switch and temperature preset.
 - **Descale Reset is NOT implemented.** ToggleController instance 16 may be associated with a descale reset, but its purpose and physical behaviour are unverified. Do not implement or activate it.
-- **Online status is not currently reliable.** Alexa reports `UNREACHABLE` despite successful communication. The online sensor shows "Offline" for `UNREACHABLE` and "Unknown" for other states.
 - **Descaler Level is not currently exposed.** The sensor exists but may not provide meaningful data.
 - **No local control.** The integration requires internet connectivity for Alexa cloud API access.
 - **Requires Alexa Media Player.** Cannot operate standalone without the AMP integration.
@@ -123,7 +121,6 @@ The integration **automatically discovers** your kettle through the existing Ale
 - **Temperature preset** - selecting a preset may activate heating (documented behavior)
 - **No local control** - requires internet for Alexa cloud API
 - **Requires Alexa Media Player** - cannot operate standalone
-- **Online status unreliable** - Alexa reports `UNREACHABLE` despite successful communication
 
 ---
 

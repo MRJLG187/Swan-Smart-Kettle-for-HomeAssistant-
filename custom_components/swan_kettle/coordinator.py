@@ -12,7 +12,6 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import (
-    CAPABILITY_ENDPOINT_HEALTH,
     CAPABILITY_INVENTORY_LEVEL_SENSOR,
     CAPABILITY_MODE_CONTROLLER,
     CAPABILITY_POWER_CONTROLLER,
@@ -20,7 +19,6 @@ from .const import (
     CAPABILITY_TOGGLE_CONTROLLER,
     CONF_AMP_ENTRY_ID,
     CONF_KETTLE_ENDPOINT_ID,
-    CONNECTIVITY_MAP,
     DEFAULT_SCAN_INTERVAL,
     INSTANCE_DESCALE_COUNTDOWN,
     INSTANCE_DESCALE_RESET,
@@ -32,7 +30,6 @@ from .const import (
     INSTANCE_WATER_TEMPERATURE,
     LOGGER_NAME,
     OPERATING_STATUS_MAP,
-    PROP_CONNECTIVITY,
     PROP_LEVEL,
     PROP_MODE,
     PROP_POWER_STATE,
@@ -248,10 +245,6 @@ class SwanKettleCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 merged["operating_status"] = value
             elif instance == "13":
                 merged["temperature_preset"] = value
-
-        # EndpointHealth
-        elif namespace == "Alexa.EndpointHealth" and name == "connectivity":
-            merged["connectivity"] = value
 
         # InventoryLevelSensor
         elif namespace == "Alexa.InventoryLevelSensor" and name == "level":

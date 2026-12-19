@@ -87,17 +87,6 @@
           "unit_of_measurement": "level"
         }
       }
-    },
-    "binary_sensor": {
-      "online": {
-        "name": "Online",
-        "state_attributes": {
-          "states": {
-            "on": "Online",
-            "off": "Offline"
-          }
-        }
-      }
     }
   }
 }

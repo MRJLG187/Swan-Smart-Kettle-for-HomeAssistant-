@@ -19,7 +19,6 @@ CAPABILITY_POWER_CONTROLLER: Final = "Alexa.PowerController"
 CAPABILITY_RANGE_CONTROLLER: Final = "Alexa.RangeController"
 CAPABILITY_TOGGLE_CONTROLLER: Final = "Alexa.ToggleController"
 CAPABILITY_MODE_CONTROLLER: Final = "Alexa.ModeController"
-CAPABILITY_ENDPOINT_HEALTH: Final = "Alexa.EndpointHealth"
 CAPABILITY_INVENTORY_LEVEL_SENSOR: Final = "Alexa.InventoryLevelSensor"
 
 # Kettle-specific instance IDs (from device discovery)
@@ -37,7 +36,6 @@ PROP_POWER_STATE: Final = "powerState"
 PROP_RANGE_VALUE: Final = "rangeValue"
 PROP_TOGGLE_STATE: Final = "toggleState"
 PROP_MODE: Final = "mode"
-PROP_CONNECTIVITY: Final = "connectivity"
 PROP_LEVEL: Final = "level"
 
 # Operating status modes
@@ -64,11 +62,7 @@ TOGGLE_STATE_MAP: Final = {
     "OFF": "off",
 }
 
-# Connectivity states
-CONNECTIVITY_MAP: Final = {
-    "OK": "online",
-    "UNREACHABLE": "offline",
-}
+
 
 # Unit of measurement
 UNIT_CELSIUS: Final = "°C"

@@ -40,7 +40,7 @@
       }
     }
   },
-  "entity": {
+    "entity": {
     "sensor": {
       "water_temperature": {
         "name": "Water Temperature"
@@ -56,11 +56,6 @@
       },
       "descaler_level": {
         "name": "Descaler Level"
-      }
-    },
-    "binary_sensor": {
-      "online": {
-        "name": "Online"
       }
     }
   }
