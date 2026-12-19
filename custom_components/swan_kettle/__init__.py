@@ -19,7 +19,7 @@ from .coordinator import SwanKettleCoordinator
 
 _LOGGER = logging.getLogger(LOGGER_NAME)
 
-PLATFORMS: list[str] = ["sensor", "binary_sensor", "switch"]
+PLATFORMS: list[str] = ["sensor", "binary_sensor", "switch", "select"]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
