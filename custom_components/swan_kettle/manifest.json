@@ -1,0 +1,14 @@
+{
+  "domain": "swan_kettle",
+  "name": "Swan Smart Kettle",
+  "codeowners": ["@MRJLG187"],
+  "config_flow": true,
+  "dependencies": ["alexa_media"],
+  "documentation": "https://github.com/MRJLG187/Swan-Smart-Kettle-for-HomeAssistant-/blob/Development/README.md",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/MRJLG187/Swan-Smart-Kettle-for-HomeAssistant-/issues",
+  "loggers": ["alexapy"],
+  "quality_scale": "bronze",
+  "requirements": ["alexapy==1.40.2"],
+  "version": "1.0.0-dev.1"
+}

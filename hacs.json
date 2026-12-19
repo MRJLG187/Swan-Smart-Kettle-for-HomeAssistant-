@@ -1,0 +1,19 @@
+{
+  "name": "Swan Smart Kettle",
+  "description": "Home Assistant integration for Swan SK14650BLKN Alexa Smart Kettle - monitoring via Alexa Media Player",
+  "version": "1.0.0-dev.1",
+  "author": "MRJLG187",
+  "homepage": "https://github.com/MRJLG187/Swan-Smart-Kettle-for-HomeAssistant-",
+  "repository": "https://github.com/MRJLG187/Swan-Smart-Kettle-for-HomeAssistant-",
+  "category": "integration",
+  "iot_class": "cloud_polling",
+  "domain": "swan_kettle",
+  "requirements": ["alexapy==1.40.2"],
+  "dependencies": ["alexa_media"],
+  "config_flow": true,
+  "documentation": "https://github.com/MRJLG187/Swan-Smart-Kettle-for-HomeAssistant-/blob/Development/README.md",
+  "issue_tracker": "https://github.com/MRJLG187/Swan-Smart-Kettle-for-HomeAssistant-/issues",
+  "codeowners": ["@MRJLG187"],
+  "license": "MIT",
+  "home_assistant": ">=2026.11.1"
+}

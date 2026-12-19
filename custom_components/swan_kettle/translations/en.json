@@ -1,0 +1,88 @@
+{
+  "title": "Swan Smart Kettle",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Swan Smart Kettle",
+        "description": "This integration connects to your Swan SK14650BLKN Smart Kettle via the Alexa Media Player integration."
+      },
+      "select_amp": {
+        "title": "Select Alexa Media Player",
+        "description": "Choose the Alexa Media Player integration that has an active authenticated session with your Amazon account.",
+        "data": {
+          "amp_entry": "Alexa Media Player Instance"
+        }
+      },
+      "select_kettle": {
+        "title": "Select Swan Kettle",
+        "description": "Select the Swan Smart Kettle device from your Alexa account.",
+        "data": {
+          "kettle": "Swan Kettle Device"
+        }
+      }
+    },
+    "error": {
+      "no_amp": "No authenticated Alexa Media Player integration found. Please set up and authenticate Alexa Media Player first.",
+      "no_kettles": "No Swan kettles found in the selected Alexa account. Please ensure the kettle is set up in the Alexa app.",
+      "missing_amp": "Missing Alexa Media Player selection. Please restart the configuration."
+    },
+    "abort": {
+      "no_amp": "No Alexa Media Player integration found. Set up Alexa Media Player first.",
+      "no_kettles": "No Swan kettles discovered in your Alexa account."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Swan Kettle Options",
+        "description": "Configure the Swan Kettle integration options.",
+        "data": {
+          "scan_interval": "Polling Interval (seconds)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "water_temperature": {
+        "name": "Water Temperature",
+        "state_attributes": {
+          "unit_of_measurement": "°C"
+        }
+      },
+      "descale_countdown": {
+        "name": "Descale Countdown",
+        "state_attributes": {
+          "unit_of_measurement": "units",
+          "note": "Unit unknown - reported as unitless by device"
+        }
+      },
+      "operating_status": {
+        "name": "Operating Status",
+        "state_attributes": {
+          "states": ["Off", "Heating", "Keeping Warm", "Low on Water"]
+        }
+      },
+      "temperature_preset": {
+        "name": "Temperature Preset",
+        "state_attributes": {
+          "states": ["40°C", "60°C", "80°C", "85°C", "90°C", "100°C / Boil"]
+        }
+      },
+      "descaler_level": {
+        "name": "Descaler Level",
+        "state_attributes": {
+          "unit_of_measurement": "level"
+        }
+      }
+    },
+    "binary_sensor": {
+      "online": {
+        "name": "Online",
+        "state_attributes": {
+          "states": ["Online", "Offline"]
+        }
+      }
+    }
+  }
+}
