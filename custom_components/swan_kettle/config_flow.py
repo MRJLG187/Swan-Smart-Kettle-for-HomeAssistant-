@@ -96,6 +96,7 @@ class SwanKettleConfigFlow(ConfigFlow, domain=DOMAIN):
 
         # If only one AMP entry, skip to kettle selection
         if len(self._amp_entries) == 1:
+            self._amp_entry_id = self._amp_entries[0]["entry_id"]
             return await self.async_step_select_kettle()
 
         return self.async_show_form(
