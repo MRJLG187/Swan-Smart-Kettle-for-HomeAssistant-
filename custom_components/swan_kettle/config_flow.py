@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import voluptuous as vol
 from typing import Any
 
 try:
@@ -174,18 +175,20 @@ class SwanKettleConfigFlow(ConfigFlow, domain=DOMAIN):
                     },
                 )
 
-            schema = SelectSelector(
-                SelectSelectorConfig(
-                    options=self._kettle_options,
-                    mode=SelectSelectorMode.DROPDOWN,
-                    translation_key="kettle",
+            data_schema = vol.Schema({
+                vol.Required(CONF_KETTLE_ENDPOINT_ID): SelectSelector(
+                    SelectSelectorConfig(
+                        options=self._kettle_options,
+                        mode=SelectSelectorMode.DROPDOWN,
+                        translation_key="kettle",
+                    )
                 )
-            )
+            })
 
             return self.async_show_form(
                 step_id="select_kettle",
                 data_schema=self.add_suggested_values_to_schema(
-                    schema, {CONF_KETTLE_ENDPOINT_ID: ""}
+                    data_schema, {CONF_KETTLE_ENDPOINT_ID: ""}
                 ),
             )
         except Exception as err:
