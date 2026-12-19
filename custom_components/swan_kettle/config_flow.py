@@ -3,24 +3,9 @@
 from __future__ import annotations
 
 import logging
-import voluptuous as vol
 from typing import Any
 
-try:
-    from homeassistant.config_entries import ConfigEntryState
-except ImportError:
-    # Fallback for older HA versions where ConfigEntryState might not be available
-    from enum import Enum
-
-    class ConfigEntryState(Enum):
-        LOADED = "loaded"
-        NOT_LOADED = "not_loaded"
-        SETUP_ERROR = "setup_error"
-        SETUP_IN_PROGRESS = "setup_in_progress"
-        SETUP_RETRY = "setup_retry"
-        FAILED = "failed"
-
-from homeassistant.config_entries import ConfigEntry, ConfigFlow, OptionsFlow
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState, ConfigFlow, OptionsFlow
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers.selector import (
@@ -60,7 +45,7 @@ class SwanKettleConfigFlow(ConfigFlow, domain=DOMAIN):
             # Find all Alexa Media Player config entries
             all_amp_entries = self.hass.config_entries.async_entries("alexa_media")
             _LOGGER.debug("Found %d alexa_media config entries", len(all_amp_entries))
-            
+
             amp_entries = []
             for entry in all_amp_entries:
                 _LOGGER.debug(
@@ -145,85 +130,70 @@ class SwanKettleConfigFlow(ConfigFlow, domain=DOMAIN):
         self, user_input: dict[str, Any] | None = None
     ) -> FlowResult:
         """Handle kettle selection."""
-        try:
-            amp_entry_id = user_input.get(CONF_AMP_ENTRY_ID) if user_input else None
+        amp_entry_id = user_input.get(CONF_AMP_ENTRY_ID) if user_input else None
 
-            # If we came from select_amp, store the AMP entry ID
-            if amp_entry_id:
-                self._amp_entry_id = amp_entry_id
-            elif not hasattr(self, "_amp_entry_id"):
-                return self.async_abort(reason="missing_amp")
+        # If we came from select_amp, store the AMP entry ID
+        if amp_entry_id:
+            self._amp_entry_id = amp_entry_id
+        elif not hasattr(self, "_amp_entry_id"):
+            return self.async_abort(reason="missing_amp")
 
-            # Discover kettles from the selected AMP entry
-            await self._discover_kettles()
+        # Discover kettles from the selected AMP entry
+        await self._discover_kettles()
 
-            if not self._kettle_options:
-                return self.async_abort(
-                    reason="no_kettles",
-                    description_placeholders={
-                        "message": "No Swan kettles found in the selected Alexa account. "
-                        "Please ensure the kettle is set up in the Alexa app."
-                    },
-                )
-
-            if user_input is not None:
-                return self.async_create_entry(
-                    title=f"Swan Kettle ({user_input[CONF_KETTLE_ENDPOINT_ID]})",
-                    data={
-                        CONF_AMP_ENTRY_ID: self._amp_entry_id,
-                        CONF_KETTLE_ENDPOINT_ID: user_input[CONF_KETTLE_ENDPOINT_ID],
-                    },
-                )
-
-            data_schema = vol.Schema({
-                vol.Required(CONF_KETTLE_ENDPOINT_ID): SelectSelector(
-                    SelectSelectorConfig(
-                        options=self._kettle_options,
-                        mode=SelectSelectorMode.DROPDOWN,
-                        translation_key="kettle",
-                    )
-                )
-            })
-
-            return self.async_show_form(
-                step_id="select_kettle",
-                data_schema=self.add_suggested_values_to_schema(
-                    data_schema, {CONF_KETTLE_ENDPOINT_ID: ""}
-                ),
-            )
-        except Exception as err:
-            _LOGGER.exception("Error in async_step_select_kettle: %s", err)
+        if not self._kettle_options:
             return self.async_abort(
-                reason="unknown",
-                description_placeholders={"message": f"Unexpected error: {err}"},
+                reason="no_kettles",
+                description_placeholders={
+                    "message": "No Swan kettles found in the selected Alexa account. "
+                    "Please ensure the kettle is set up in the Alexa app."
+                },
             )
+
+        if user_input is not None:
+            return self.async_create_entry(
+                title=f"Swan Kettle ({user_input[CONF_KETTLE_ENDPOINT_ID]})",
+                data={
+                    CONF_AMP_ENTRY_ID: self._amp_entry_id,
+                    CONF_KETTLE_ENDPOINT_ID: user_input[CONF_KETTLE_ENDPOINT_ID],
+                },
+            )
+
+        schema = SelectSelector(
+            SelectSelectorConfig(
+                options=self._kettle_options,
+                mode=SelectSelectorMode.DROPDOWN,
+                translation_key="kettle",
+            )
+        )
+
+        return self.async_show_form(
+            step_id="select_kettle",
+            data_schema=self.add_suggested_values_to_schema(
+                schema, {CONF_KETTLE_ENDPOINT_ID: ""}
+            ),
+        )
 
     async def _discover_kettles(self) -> None:
         """Discover kettles from the Alexa Media Player entry."""
         try:
             amp_entry = self.hass.config_entries.async_get_entry(self._amp_entry_id)
             if not amp_entry:
-                _LOGGER.debug("AMP entry not found: %s", self._amp_entry_id)
                 return
 
             runtime_data = getattr(amp_entry, "runtime_data", None)
             if not runtime_data:
-                _LOGGER.debug("AMP entry %s has no runtime_data", self._amp_entry_id)
                 return
 
             login_obj = getattr(runtime_data, "login_obj", None)
             if not login_obj:
-                _LOGGER.debug("AMP entry %s runtime_data has no login_obj", self._amp_entry_id)
                 return
 
             from alexapy import AlexaAPI
-            _LOGGER.debug("Calling AlexaAPI.get_devices_gql for kettle discovery")
             endpoints = await AlexaAPI.get_devices_gql(login_obj)
             if not endpoints:
-                _LOGGER.debug("No endpoints returned from get_devices_gql")
                 return
 
-            _LOGGER.debug("Found %d endpoints, filtering for kettles", len(endpoints))
             for ep in endpoints:
                 appliance_id = ep.get("legacyAppliance", {}).get("applianceId", "")
                 if "AAA_SonarCloudService_" in appliance_id:
@@ -237,8 +207,7 @@ class SwanKettleConfigFlow(ConfigFlow, domain=DOMAIN):
             if not self._kettle_options:
                 _LOGGER.warning("No kettles found with AAA_SonarCloudService_ prefix")
         except Exception as err:
-            _LOGGER.exception("Error in _discover_kettles: %s", err)
-            raise
+            _LOGGER.warning("Failed to discover kettles: %s", err)
 
     @staticmethod
     @callback
@@ -271,16 +240,6 @@ class SwanKettleOptionsFlow(OptionsFlow):
 
     def _get_options_schema(self):
         """Get the options schema."""
-        from homeassistant.helpers.selector import (
-            NumberSelector,
-            NumberSelectorConfig,
-            NumberSelectorMode,
-        )
-
-        return self.hass.data.get("swan_kettle_options_schema") or self._create_schema()
-
-    def _create_schema(self):
-        """Create the options schema."""
         from homeassistant.helpers.selector import (
             NumberSelector,
             NumberSelectorConfig,
