@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from homeassistant.config_entries import ConfigEntry, ConfigFlow, OptionsFlow
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState, ConfigFlow, OptionsFlow
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers.selector import (
@@ -41,15 +41,31 @@ class SwanKettleConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> FlowResult:
         """Handle the initial step."""
         # Find all Alexa Media Player config entries
-        amp_entries = [
-            entry
-            for entry in self.hass.config_entries.async_entries("alexa_media")
-            if entry.state.value == "loaded"
-            and getattr(entry, "runtime_data", None)
-            and getattr(entry.runtime_data, "login_obj", None)
-        ]
+        all_amp_entries = self.hass.config_entries.async_entries("alexa_media")
+        _LOGGER.debug("Found %d alexa_media config entries", len(all_amp_entries))
+        
+        amp_entries = []
+        for entry in all_amp_entries:
+            _LOGGER.debug(
+                "AMP entry: entry_id=%s, title=%s, state=%s, state_value=%s, has_runtime_data=%s, has_login_obj=%s",
+                entry.entry_id,
+                entry.title,
+                entry.state,
+                getattr(entry.state, 'value', 'N/A'),
+                bool(getattr(entry, "runtime_data", None)),
+                bool(getattr(getattr(entry, "runtime_data", None), "login_obj", None)),
+            )
+            if entry.state == ConfigEntryState.LOADED:
+                runtime_data = getattr(entry, "runtime_data", None)
+                if runtime_data and getattr(runtime_data, "login_obj", None):
+                    amp_entries.append(entry)
+                else:
+                    _LOGGER.debug("AMP entry %s is LOADED but missing runtime_data or login_obj", entry.entry_id)
+            else:
+                _LOGGER.debug("AMP entry %s is not LOADED (state=%s)", entry.entry_id, entry.state)
 
         if not amp_entries:
+            _LOGGER.warning("No authenticated Alexa Media Player entries found after filtering")
             return self.async_abort(
                 reason="no_amp",
                 description_placeholders={
